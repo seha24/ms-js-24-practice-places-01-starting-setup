@@ -1,22 +1,46 @@
 const path = require('path');
+const CleanPlugin = require('clean-webpack-plugin');
 
 module.exports = {
   mode: 'development',
-  entry: './src/app.js',
-  output: {
-    filename: 'app.js',
-    path: path.resolve(__dirname, 'assets', 'scripts'),
-    // This tells the browser where the "virtual" file lives
-    publicPath: '/assets/scripts/',
+  entry: {
+    SharePlace: './src/SharePlace.js',
+    MyPlace: './src/MyPlace.js',
   },
+
+  target: 'browserslist',
+
+  output: {
+    filename: '[name].js',
+    path: path.resolve(__dirname, 'dist', 'assets', 'scripts'),
+    publicPath: 'assets/scripts/',
+  },
+  devtool: 'eval-cheap-module-source-map' /*false*/ /*'source-map'*/,
+
   devServer: {
-    // 1. Tell it to find index.html in your root folder
     static: {
-      directory: path.join(__dirname, './'),
+      directory: path.join(__dirname, './dist'),
     },
-    // 2. This helps the browser find the lazy-loaded chunks
     devMiddleware: {
       publicPath: '/assets/scripts/',
     },
   },
+
+  module: {
+    rules: [
+      {
+        test: /\.(?:js|mjs|cjs)$/,
+        exclude: /node_modules/,
+        use: {
+          loader: 'babel-loader',
+          options: {
+            // targets: 'defaults',
+            presets: [['@babel/preset-env', { useBuiltIns: 'usage', corejs: { version: 3 } }]],
+          },
+        },
+      },
+    ],
+  },
+
+  plugins: [new CleanPlugin.CleanWebpackPlugin()],
 };
