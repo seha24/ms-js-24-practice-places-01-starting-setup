@@ -1,6 +1,7 @@
 import { Modal } from './UI/Modal.js';
 import { Map } from './UI/Map.js';
 import L from 'leaflet';
+import { getCoordsFromAddress } from './Utility/location.js';
 
 // Fix for missing marker icons when using Webpack
 delete L.Icon.Default.prototype._getIconUrl;
@@ -57,7 +58,38 @@ class PlaceFinder {
     );
   }
 
-  findAddressHandler() {}
+  async findAddressHandler(event) {
+    event.preventDefault();
+    const address = event.target.querySelector('input').value;
+    if (!address || address.trim().length === 0) {
+      alert('Invalid address entered — please try again!');
+      return;
+    }
+
+    const modal = new Modal('loading-modal-content', 'Loading location — please wait!');
+    modal.show();
+
+    try {
+      const dataBundle = await getCoordsFromAddress(address);
+
+      // Now you extract the specific pieces:
+      const coordinates = {
+        lat: +dataBundle.lat,
+        lng: +dataBundle.lon,
+      };
+
+      modal.hide();
+
+      // ADD THIS HERE:
+      // It replaces the user's typed text with the official name from the API
+      event.target.querySelector('input').value = dataBundle.display_name;
+
+      this.selectPlace(coordinates);
+    } catch (err) {
+      modal.hide();
+      alert(err.message);
+    }
+  }
 }
 
 const placeFinder = new PlaceFinder();
