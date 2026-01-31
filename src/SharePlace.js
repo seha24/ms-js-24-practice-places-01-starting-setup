@@ -1,7 +1,7 @@
 import { Modal } from './UI/Modal.js';
 import { Map } from './UI/Map.js';
 import L from 'leaflet';
-import { getCoordsFromAddress } from './Utility/location.js';
+import { getCoordsFromAddress, getAddressFromCoords } from './Utility/location.js';
 
 // Fix for missing marker icons when using Webpack
 delete L.Icon.Default.prototype._getIconUrl;
@@ -16,20 +16,26 @@ class PlaceFinder {
   constructor() {
     const addressForm = document.querySelector('form');
     const locateUserBtn = document.getElementById('locate-btn');
+    this.shareBtn = document.getElementById('share-btn');
 
     locateUserBtn.addEventListener('click', this.locateUserHandler.bind(this));
+    // this.shareBtn.addEventListener('click');
     addressForm.addEventListener('submit', this.findAddressHandler.bind(this));
   }
 
-  selectPlace(coordinates) {
+  selectPlace(coordinates, address) {
     if (this.map) {
       this.map.update(coordinates); // Use the new update method
     } else {
       this.map = new Map(coordinates);
     }
+
+    this.shareBtn.disabled = false;
+    const shareLinkInputElement = document.getElementById('share-link');
+    shareLinkInputElement.value = `${location.origin}/my-place?address=${encodeURIComponent(address)}&lat=${coordinates.lat}&lng=${coordinates.lng}`;
   }
 
-  locateUserHandler() {
+  async locateUserHandler() {
     if (!navigator.geolocation) {
       alert('Location feature is not available in your browser — please use a more modern browser or manually enter an address');
       return;
@@ -39,8 +45,7 @@ class PlaceFinder {
     modal.show();
 
     navigator.geolocation.getCurrentPosition(
-      (successResult) => {
-        modal.hide();
+      async (successResult) => {
         // console.log(successResult);
 
         const coordinates = {
@@ -49,7 +54,11 @@ class PlaceFinder {
         };
 
         console.log(coordinates);
-        this.selectPlace(coordinates);
+
+        const address = await getAddressFromCoords(coordinates);
+
+        modal.hide();
+        this.selectPlace(coordinates, address);
       },
       (error) => {
         modal.hide();
@@ -84,7 +93,7 @@ class PlaceFinder {
       // It replaces the user's typed text with the official name from the API
       event.target.querySelector('input').value = dataBundle.display_name;
 
-      this.selectPlace(coordinates);
+      this.selectPlace(coordinates, address);
     } catch (err) {
       modal.hide();
       alert(err.message);
