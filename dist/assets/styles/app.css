@@ -69,7 +69,7 @@ button:disabled:active {
 
 .modal {
   position: fixed;
-  top: 25vh;
+  top: 20vh;
   left: 10%;
   width: 80%;
   background: white;

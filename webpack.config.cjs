@@ -43,4 +43,8 @@ module.exports = {
   },
 
   plugins: [new CleanPlugin.CleanWebpackPlugin()],
+
+  externals: {
+    leaflet: 'L',
+  },
 };

@@ -1,12 +1,31 @@
 import { Modal } from './UI/Modal.js';
+import { Map } from './UI/Map.js';
+import L from 'leaflet';
+
+// Fix for missing marker icons when using Webpack
+delete L.Icon.Default.prototype._getIconUrl;
+
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+});
 
 class PlaceFinder {
   constructor() {
     const addressForm = document.querySelector('form');
     const locateUserBtn = document.getElementById('locate-btn');
 
-    locateUserBtn.addEventListener('click', this.locateUserHandler);
-    addressForm.addEventListener('submit', this.findAddressHandler);
+    locateUserBtn.addEventListener('click', this.locateUserHandler.bind(this));
+    addressForm.addEventListener('submit', this.findAddressHandler.bind(this));
+  }
+
+  selectPlace(coordinates) {
+    if (this.map) {
+      this.map.update(coordinates); // Use the new update method
+    } else {
+      this.map = new Map(coordinates);
+    }
   }
 
   locateUserHandler() {
@@ -29,6 +48,7 @@ class PlaceFinder {
         };
 
         console.log(coordinates);
+        this.selectPlace(coordinates);
       },
       (error) => {
         modal.hide();
