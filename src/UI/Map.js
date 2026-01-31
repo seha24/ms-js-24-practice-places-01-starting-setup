@@ -21,6 +21,7 @@ const redIcon = L.icon({
 export class Map {
   constructor(coords) {
     // this.coordinates = coords;
+    this.marker = null;
     this.render(coords);
   }
 
@@ -43,12 +44,21 @@ export class Map {
 
     // L.marker([coordinates.lat, coordinates.lng]).addTo(this.map);
     // L.marker([coordinates.lat, coordinates.lng]).addTo(this.map).bindPopup('A pretty CSS3 popup.<br> Easily customizable.').openPopup();
-    L.marker([coordinates.lat, coordinates.lng], { icon: redIcon }).addTo(this.map);
+
+    // Save the marker to this.marker instead of just adding it to the map
+    this.marker = L.marker([coordinates.lat, coordinates.lng], { icon: redIcon }).addTo(this.map);
   }
 
   // Add this method to handle updates
   update(coordinates) {
     this.map.setView([coordinates.lat, coordinates.lng], 13);
-    L.marker([coordinates.lat, coordinates.lng], { icon: redIcon }).addTo(this.map);
+
+    if (this.marker) {
+      // Move the existing marker instead of creating a new one!
+      this.marker.setLatLng([coordinates.lat, coordinates.lng]);
+    } else {
+      // This is a safety check in case the marker wasn't created yet
+      this.marker = L.marker([coordinates.lat, coordinates.lng], { icon: redIcon }).addTo(this.map);
+    }
   }
 }
