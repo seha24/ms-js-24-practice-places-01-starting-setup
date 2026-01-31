@@ -19,8 +19,26 @@ class PlaceFinder {
     this.shareBtn = document.getElementById('share-btn');
 
     locateUserBtn.addEventListener('click', this.locateUserHandler.bind(this));
-    // this.shareBtn.addEventListener('click');
+    this.shareBtn.addEventListener('click', this.sharePlaceHandler);
     addressForm.addEventListener('submit', this.findAddressHandler.bind(this));
+  }
+
+  sharePlaceHandler() {
+    const shareLinkInputElement = document.getElementById('share-link');
+    if (!navigator.clipboard) {
+      shareLinkInputElement.select();
+      return;
+    }
+
+    navigator.clipboard
+      .writeText(shareLinkInputElement.value)
+      .then(() => {
+        alert('copied into clipboard!');
+      })
+      .catch((err) => {
+        console.log(err);
+        shareLinkInputElement.select();
+      });
   }
 
   selectPlace(coordinates, address) {
@@ -81,7 +99,7 @@ class PlaceFinder {
     try {
       const dataBundle = await getCoordsFromAddress(address);
 
-      // Now you extract the specific pieces:
+      // to extract the specific pieces:
       const coordinates = {
         lat: +dataBundle.lat,
         lng: +dataBundle.lon,
@@ -89,8 +107,7 @@ class PlaceFinder {
 
       modal.hide();
 
-      // ADD THIS HERE:
-      // It replaces the user's typed text with the official name from the API
+      // To replaces the user's typed text with the official name from the API
       event.target.querySelector('input').value = dataBundle.display_name;
 
       this.selectPlace(coordinates, address);
